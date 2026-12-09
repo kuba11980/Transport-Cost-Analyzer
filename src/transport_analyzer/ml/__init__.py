@@ -1,0 +1,1 @@
+"""Modele uczenia maszynowego aplikacji."""

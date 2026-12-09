@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Environment files and secret material
+.env
+.env.*
+!.env.example
+!.env.*.example
+**/*secret*
+!**/*secret*.example*
+**/*credential*
+!**/*credential*.example*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.token
+.secrets/
+
+# Generated data and reports
+data/generated/
+reports/
+.artifacts/
+models/
+*.xlsx
+*.joblib
+*.pickle
+*.pkl
+*.onnx
+*.pt
+*.pth
+
+# Temporary and local cache files
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+*.part
+~$*
+.cache/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
