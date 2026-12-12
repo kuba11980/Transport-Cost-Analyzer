@@ -397,27 +397,46 @@ def load_or_train_model(
     data: pd.DataFrame,
     path: str | Path = MODEL_ARTIFACT_PATH,
 ) -> dict[str, Any]:
-    """Reuses a matching local artifact or trains and saves a fresh one."""
+    """
+    Wczytuje poprawny model lub trenuje nowy,
+    jeśli zapisany model jest uszkodzony,
+    niezgodny albo nieaktualny.
+    """
+
     artifact_path = Path(path)
     manifest_path = _manifest_path(artifact_path)
-    if artifact_path.exists() or manifest_path.exists():
-        manifest = _read_manifest(artifact_path)
-        compatible = (
-            manifest.get("artifact_version") == ARTIFACT_VERSION
-            and manifest.get("feature_schema") == list(MODEL_FEATURE_COLUMNS)
-            and manifest.get("sklearn_version") == sklearn.__version__
-        )
-        if not compatible:
-            trained = train_and_evaluate_model(data)
-            save_model(trained, artifact_path)
-            return {**trained, "loaded_from_disk": False}
-        existing = load_model(artifact_path)
-        if existing.get("data_fingerprint") == dataset_fingerprint(data):
-            return {**existing, "loaded_from_disk": True}
+
+    if artifact_path.exists() and manifest_path.exists():
+        try:
+            existing = load_model(artifact_path)
+
+            if (
+                existing.get("data_fingerprint")
+                == dataset_fingerprint(data)
+            ):
+                return {
+                    **existing,
+                    "loaded_from_disk": True,
+                }
+
+        except (
+            ValueError,
+            FileNotFoundError,
+            OSError,
+        ):
+            # Nie wczytujemy nieprawidłowego modelu.
+            # Zamiast tego trenujemy nowy.
+            pass
 
     trained = train_and_evaluate_model(data)
+
     save_model(trained, artifact_path)
-    return {**trained, "loaded_from_disk": False}
+
+    return {
+        **trained,
+        "loaded_from_disk": False,
+    }
+  
 
 
 def predict_cost(
